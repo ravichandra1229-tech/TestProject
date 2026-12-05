@@ -1,0 +1,151 @@
+Screens:
+  Screen_Gallery:
+    Properties:
+      OnVisible: |-
+        =ClearCollect(colSubmissions, Sort('Ethics Questionnaire', Created, SortOrder.Descending));
+        UpdateContext({locPage: 1});Refresh('Ethics Questionnaire')
+    Children:
+      - recGalHeader_1:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =RGBA(0, 86, 152,1)
+            Height: =64
+            Width: =Parent.Width
+      - lblGalTitle_1:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            Color: =Color.White
+            FontWeight: =FontWeight.Semibold
+            Height: =64
+            Size: =18
+            Text: ="Ethics Questionnaires"
+            Width: =Min(Parent.Width - 32, 960)
+            X: =Max(16, (Parent.Width - 960) / 2)
+      - txtSearch_1:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            Default: =""
+            HintText: ="Search by employee name"
+            OnChange: |-
+              =UpdateContext({locPage: 1})
+            Width: =Min(Parent.Width - 32, 960) - 152
+            X: =Max(16, (Parent.Width - 960) / 2)
+            Y: =80
+      - btnNew_1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderThickness: =0
+            Color: =Color.White
+            Fill: =RGBA (1, 120, 187,1)
+            OnSelect: =Set(gblRecord, Blank()); Set(gblMode, "New"); Navigate(Screen_Home)
+            Text: ="+ New"
+            Width: =140
+            X: =txtSearch_1.X + txtSearch_1.Width + 12
+            Y: =80
+      - galSubmissions_1:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Height: =Parent.Height - 208
+            Items: |-
+              =With(
+                  {rows: Filter(colSubmissions, StartsWith('Employee name', txtSearch_1.Text))},
+                  LastN(
+                      FirstN(rows, locPage * 10),
+                      Max(0, Min(10, CountRows(rows) - (locPage - 1) * 10))
+                  )
+              )
+            TemplatePadding: =0
+            TemplateSize: =72
+            Width: =Min(Parent.Width - 32, 960)
+            X: =Max(16, (Parent.Width - 960) / 2)
+            Y: =136
+          Children:
+            - lblGalName_1:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(0, 69, 120, 1)
+                  FontWeight: =FontWeight.Semibold
+                  Height: =28
+                  Size: =14
+                  Text: =ThisItem.'Employee name'
+                  Width: =Parent.TemplateWidth - 220
+                  X: =16
+                  Y: =8
+            - lblGalInfo_1:
+                Control: Label@2.5.1
+                Properties:
+                  Height: =28
+                  Size: =11
+                  Text: =ThisItem.'Position or title' & " | " & ThisItem.Office & " | " & Text(ThisItem.Created, "dd-mmm-yyyy")
+                  Width: =Parent.TemplateWidth - 220
+                  X: =16
+                  Y: =38
+            - btnGalView_1:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Color: =Color.White
+                  Fill: =RGBA (1, 120, 187,1)
+                  Height: =36
+                  OnSelect: =Set(gblRecord, ThisItem); Set(gblMode, "View"); Navigate(Screen_Edit)
+                  Size: =12
+                  Text: ="View"
+                  Width: =80
+                  X: =Parent.TemplateWidth - 192
+                  Y: =18
+            - btnGalEdit_1:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Color: =Color.White
+                  Fill: =RGBA (1, 120, 187,1)
+                  Height: =36
+                  OnSelect: =Set(gblRecord, ThisItem); Set(gblMode, "Edit"); Navigate(Screen_Edit)
+                  Size: =12
+                  Text: ="Edit"
+                  Width: =80
+                  X: =Parent.TemplateWidth - 100
+                  Y: =18
+            - recGalLine_1:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Fill: =RGBA(225, 223, 221, 1)
+                  Height: =1
+                  Width: =Parent.TemplateWidth
+                  Y: =Parent.TemplateHeight - 1
+      - btnPrev:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderThickness: =0
+            Color: =Color.White
+            DisplayMode: =If(locPage <= 1, DisplayMode.Disabled, DisplayMode.Edit)
+            Fill: =RGBA (1, 120, 187,1)
+            OnSelect: |-
+              =UpdateContext({locPage: locPage - 1})
+            Text: ="Previous"
+            Width: =100
+            X: =Max(16, (Parent.Width - 960) / 2)
+            Y: =Parent.Height - 56
+      - lblPage:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            Text: ="Page " & locPage & " of " & Max(1, RoundUp(CountRows(Filter(colSubmissions, StartsWith('Employee name', txtSearch_1.Text))) / 10, 0))
+            Width: =160
+            X: =(Parent.Width - 160) / 2
+            Y: =Parent.Height - 56
+      - btnNext_3:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderThickness: =0
+            Color: =Color.White
+            DisplayMode: =If(locPage >= Max(1, RoundUp(CountRows(Filter(colSubmissions, StartsWith('Employee name', txtSearch_1.Text))) / 10, 0)), DisplayMode.Disabled, DisplayMode.Edit)
+            Fill: =RGBA (1, 120, 187,1)
+            OnSelect: |-
+              =UpdateContext({locPage: locPage + 1})
+            Text: ="Next"
+            Width: =100
+            X: =Parent.Width - Max(16, (Parent.Width - 960) / 2) - 100
+            Y: =Parent.Height - 56
